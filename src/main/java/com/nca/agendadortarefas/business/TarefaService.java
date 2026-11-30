@@ -37,7 +37,8 @@ public class TarefaService {
     }
 
     public List<TarefaDTO> buscarTarefasAgendadasPorPeriodo(LocalDateTime dataInicial, LocalDateTime dataFinal) {
-        var tarefas = tarefaRepository.findByDataEventoBetween(dataInicial, dataFinal);
+        var tarefas = tarefaRepository.findByDataEventoBetweenAndStatus(dataInicial, dataFinal,
+                StatusNotificacao.PENDENTE);
         return tarefaConverter.paraListaTarefaDTO(tarefas);
     }
 
