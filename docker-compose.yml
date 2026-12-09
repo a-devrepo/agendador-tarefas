@@ -1,0 +1,42 @@
+services:
+  agendador-tarefas:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: agendador-tarefas-service
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 8082
+      USUARIO_URL: http://host.docker.internal:8081
+      MONGODB_URI: mongodb://admin:admin123@mongodb:27017/db_agendador?authSource=admin
+    ports:
+      - "8082:8082"
+    depends_on:
+      - mongodb
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - app-agendador-network
+
+  mongodb:
+    image: mongo:8.0
+    container_name: mongodb-agendador
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin123
+      MONGO_INITDB_DATABASE: db_agendador
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb-agendador-data:/data/db
+      - ./mongo-init:/docker-entrypoint-initdb.d
+    networks:
+      - app-agendador-network
+
+volumes:
+  mongodb-agendador-data:
+
+networks:
+  app-agendador-network:
+    driver: bridge
